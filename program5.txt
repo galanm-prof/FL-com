@@ -1,0 +1,7 @@
+PROGRAM program5
+VARIABLES  x, y, z;
+INSTRUCTIONS
+   x DEF y+1;
+   y DEF 2;
+   z DEF x+y;
+   EVAL z;

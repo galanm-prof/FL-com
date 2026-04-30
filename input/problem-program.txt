@@ -1,0 +1,75 @@
+The FL Programming Language
+---------------------------
+FL is a sequential programming language with integer variables and two types
+of instructions: (a) defining variables with an integer expression (DEF instruction)
+and (b) evaluating variables (EVAL instruction). Variables are declared at the
+beginning of the program. Undeclared variables (in definitions or evaluations) are
+not acceptable. Variable declarations associate a value of 0 by default. When a
+variable is defined, it is associated with an "unevaluated" integer expression.
+The EVAL instruction evaluates the expression associated to the evaluated variable.
+This evaluation is done by replacing each variable occurrence in the expression
+with its definition in a recurrent way. If, in this evaluation process, a variable
+is defined over itself then the evaluation results in an undefined value.
+
+A program example in FL:
+
+PROGRAM program0
+VARIABLES x, y, z, a, b;
+INSTRUCTIONS
+a DEF -1;
+b DEF (a+1);
+EVAL b;
+a DEF 2;
+EVAL b;
+b DEF b + 1;
+z DEF 2*y;
+EVAL z;
+EVAL b;
+
+
+The translation to Java of the example program is as follows:
+
+    public class program0
+    {
+       public static void main(String[] args) {
+          Integer a,b,x,y,z;
+          a=-1;
+          b=(a+1);
+          System.out.println("b ---> "+b);
+          a=2;
+          b=(a+1);
+          System.out.println("b ---> "+b);
+          y=0;
+          z=2*y;
+          System.out.println("z ---> "+z);
+          b = null;
+          System.out.println("b ---> "+b);
+       }
+    }
+
+-----------------------------------------------------------------------------------------------
+Construct a visitor Antlr/Java v4 for a compiler of FL programs into Java programs
+such as the one shown in the example translation.
+----------------------------------------------------------------------------------------------
+
+It is mandatory that the visitor be based on the following grammar:
+
+program : PROGRAM IDENT variables instructions;
+variables: VARIABLES idents SEMICOLON;
+idents :    IDENT COMMA idents
+          | IDENT
+          ;
+instructions : INSTRUCTIONS (definition|evaluation)*;
+definition : IDENT DEF expression SEMICOLON;
+evaluation : EVAL IDENT SEMICOLON;
+expression : OPENPARENTHESIS expression CLOSEDPARENTHESIS #parenExpression
+          | MINUS expression  #unaryMinusExpression
+          | expression TIMES expression #timesExpression
+          | expression PLUS expression #plusExpression
+          | expression MINUS expression #minusExpression
+          | NUMBER #numberExpression
+          | IDENT  #varExpression
+          ;
+
+Finally, construct a reasoning containing the main design decisions in order to
+justify that the construction problem has been solved.

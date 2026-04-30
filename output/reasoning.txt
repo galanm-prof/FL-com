@@ -1,0 +1,15 @@
+Why this solves the problem
+
+The main design choice is to model FL variables as definitions, not as plain Java integers.
+That is necessary because FL allows a variable to be redefined many times, and EVAL must
+always use the current definition chain, not the value from the last time the variable
+happened to be assigned.
+
+A second choice is to use an Expr tree plus an environment map. That lets the generated
+Java keep the original FL meaning of a DEF ... and later EVAL a, while still supporting
+default 0 for declared-but-never-defined variables and preserving the grammar’s expression
+structure.
+
+The third choice is cycle detection with a visiting set. That is what turns self-reference
+into null, matching the statement’s rule that a variable defined over itself evaluates to
+an undefined value.

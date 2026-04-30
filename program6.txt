@@ -1,0 +1,8 @@
+PROGRAM program6
+VARIABLES  x, y, z;
+INSTRUCTIONS
+   y DEF 2;
+   x DEF y+1;
+   z DEF x+y;
+   EVAL z;   //{z}->{x}->{y}->{}
+             //{z}->{y}->{}

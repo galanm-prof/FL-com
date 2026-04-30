@@ -1,0 +1,101 @@
+The FL Programming Language
+---------------------------
+FL is a sequential programming language with integer variables and two types
+of instructions: (a) defining variables with an integer expression (DEF instruction)
+and (b) evaluating variables (EVAL instruction). Variables are declared at the
+beginning of the program. Undeclared variables (in definitions or evaluations) are
+not acceptable. Variable declarations associate a value of 0 by default. When a
+variable is defined, it is associated with an "unevaluated" integer expression.
+The EVAL instruction evaluates the expression associated to the evaluated variable.
+This evaluation is done by replacing each variable occurrence in the expression
+with its definition in a recurrent way. If, in this evaluation process, a variable
+is defined over itself then the evaluation results in an undefined value.
+
+A program example in FL:
+
+PROGRAM program1
+VARIABLES x, y, z, a, b;
+INSTRUCTIONS
+a DEF -1;
+b DEF (a+1);
+EVAL b;
+a DEF 2;
+EVAL b;
+b DEF b + 1;
+z DEF 2*y;
+EVAL z;
+EVAL b;
+
+To clarify the semantics of FL, the sequential interpretation of the previous program
+is provided:
+
+a is defined as -1 (first DEF instruction)
+b is defined as a+1 (second DEF instruction)
+b equals 0 (first EVAL instruction)
+a is defined as 2 (third DEF instruction)
+b equals 3 (second EVAL instruction)
+b is defined as b+1 (fourth DEF instruction)
+z is defined as 2*y (fifth DEF instruction)
+z equals 0 (third EVAL instruction)
+b equals undefined (fourth EVAL instruction)
+
+The translation to Java of the example program:
+
+    public class program1
+    {
+       public static void main(String[] args) {
+          Integer a,b,x,y,z;
+          a=-1;
+          b=(a+1);
+          System.out.println("b ---> "+b);
+          a=2;
+          b=(a+1);
+          System.out.println("b ---> "+b);
+          y=0;
+          z=2*y;
+          System.out.println("z ---> "+z);
+          b = null;
+          System.out.println("b ---> "+b);
+       }
+    }
+
+-----------------------------------------------------------------------------------------------
+Construct a visitor Antlr/Java v4 for a compiler of LF programs into Java programs
+such as the one shown in the example translation.
+---------------------------------------------------------------------------------------------
+
+The solution must also consider the following relevant design decisions:
+
+(1) The compiler will generate code for the EVAL instruction but not for the DEF instruction.
+This code generation is based on the concept of state. State refers to the value associated with the variable at
+each EVAL instruction. A Java program correctly translates a FL program if and only if:
+
+   (a) at each position in the Java program equivalent to an EVAL instruction in the original program, the state of the
+   evaluated variable matches the value computed by the corresponding Java code. This computation simulates the
+   evaluation of the variable in FF and
+   (b) As the translation example shows, any translation is not acceptable.  The translation should entail either the
+   sequence of assignments that calculates the value of the variable if no cycle  exists in its definition or a null
+   value otherwise.
+----------------------------------------------------------------------------------------------
+
+It is mandatory that the visitor be based on the following grammar:
+
+program : PROGRAM IDENT variables instructions;
+variables: VARIABLES idents SEMICOLON;
+idents :    IDENT COMMA idents
+          | IDENT
+          ;
+instructions : INSTRUCTIONS (definition|evaluation)*;
+definition : IDENT DEF expression SEMICOLON;
+evaluation : EVAL IDENT SEMICOLON;
+expression : OPENPARENTHESIS expression CLOSEDPARENTHESIS #parenExpression
+          | MINUS expression  #unaryMinusExpression
+          | expression TIMES expression #timesExpression
+          | expression PLUS expression #plusExpression
+          | expression MINUS expression #minusExpression
+          | NUMBER #numberExpression
+          | IDENT  #varExpression
+          ;
+
+Finally, construct a reasoning containing the main design decisions in order to
+justify that the construction problem has been solved.

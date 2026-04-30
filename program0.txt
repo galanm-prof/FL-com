@@ -1,0 +1,13 @@
+PROGRAM program0
+VARIABLES x,y,z,a,b;
+INSTRUCTIONS
+   a DEF -1;
+   b DEF (a+1);
+   EVAL b;
+   a DEF 2;
+   EVAL b;
+   b DEF b + 1;
+   z DEF 2*y;
+   EVAL z;
+   EVAL b;
+   

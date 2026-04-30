@@ -1,0 +1,20 @@
+PROGRAM program4
+VARIABLES x,y,z,a,b;
+INSTRUCTIONS
+   a DEF x - 1;
+   EVAL a;        //{a}->{x}->{}
+   x DEF (y+1);
+   EVAL x;        //{x}->{y}->{}
+   y DEF b+z;
+   EVAL y;        //{y}->{b,z}->{}
+   z DEF x+2;
+   b DEF 1;
+   EVAL a;        //{a}->{x}->{y}->{b}->{}
+                  //{a}->{x}->{y}->{z}->{x}  ciclo
+   EVAL b;        //{b}->{}
+   EVAL x;        //{x}->{y}->{b}->{}
+                  //{x}->{y}->{z}->{x} ciclo
+   EVAL y;        //{y}->{b}->{}
+                  //{y}->{z}->{x}->{y} ciclo
+   EVAL z;        //{z}->{x}->{y}->{b}->{}
+                  //{z}->{x}->{y}->{z} ciclo

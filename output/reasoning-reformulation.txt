@@ -1,0 +1,26 @@
+Why this works
+
+The central design decision is to separate parsing from stateful translation. In FL,
+a DEF does not mean “compute now”; it means “associate this variable with an expression
+to be evaluated later.” That is exactly why the visitor stores each definition in compiler
+state instead of emitting Java immediately.
+
+A second decision is to initialize every declared variable to 0 in the generated Java. That
+matches the language rule that declared variables have default value 0, and it also explains
+why something like z DEF 2*y; can be evaluated even if y was never assigned before.
+
+A third decision is to expand definitions recursively at EVAL time. That reproduces FL’s
+sequential semantics: if b was defined using a, and a is later redefined, then evaluating
+b must use the new value of a, not the old one.
+
+A fourth decision is cycle detection. During recursive expansion, if the same variable is
+reached again, the definition is self-dependent, so the result must be null in the generated
+Java, matching the statement’s “undefined value” rule.
+
+So the proof of correctness is:
+
+every declared variable exists in Java and starts at 0;
+every DEF updates the compiler’s current expression state;
+every EVAL emits Java that computes the value from the current state;
+cycles produce null;
+therefore the generated Java reproduces the FL behavior described in the assignment.

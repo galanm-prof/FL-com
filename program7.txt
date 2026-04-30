@@ -1,0 +1,11 @@
+PROGRAM program7
+VARIABLES  x, y,r,t,z;
+INSTRUCTIONS
+   z DEF r-t;
+   x DEF y + z - 1;
+   t DEF 1;
+   r DEF 2*t+3;
+   y DEF z+r+t;
+   EVAL x;
+   EVAL z;
+   EVAL y;
